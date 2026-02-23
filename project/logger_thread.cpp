@@ -1,8 +1,8 @@
 #include "logger_thread.h"
 #include <iostream>
 
-LoggerThread::LoggerThread(PipeHandler* pipeHandler, Logger* logger)
-    : pipeHandler(pipeHandler), logger(logger), running(false) {
+LoggerThread::LoggerThread(PipeHandler* pipeHandler, std::unique_ptr<Logger> logger)
+    : pipeHandler(pipeHandler), logger(std::move(logger)), running(false) {
 }
 
 LoggerThread::~LoggerThread() {
@@ -28,10 +28,10 @@ void LoggerThread::Join() {
     }
 }
 
-void LoggerThread::ResetLogger(Logger* logger)
+void LoggerThread::ResetLogger(std::unique_ptr<Logger> logger)
 {
-    delete this->logger;
-    this->logger = logger;
+    std::lock_guard lock(loggerMutex);
+    this->logger = std::move(logger);
 }
 
 void LoggerThread::Run() {
@@ -40,6 +40,7 @@ void LoggerThread::Run() {
         if (pipeHandler->HasDataToRead()) {
             if (pipeHandler->ReadEvent(event)) {
                 std::cout << "logger thread received event with id: " << event.id << std::endl;
+                std::lock_guard lock(loggerMutex);
                 logger->Write(event);
             }
         }
@@ -53,7 +54,8 @@ void LoggerThread::Run() {
     while (pipeHandler->HasDataToRead()) {
         if (pipeHandler->ReadEvent(event)) {
             std::cout << "logger thread received final event with id: " << event.id << std::endl;
+            std::lock_guard lock(loggerMutex);
             logger->Write(event);
         }
     }
-} 
+}
