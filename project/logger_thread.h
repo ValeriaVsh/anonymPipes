@@ -8,20 +8,22 @@
 
 class LoggerThread {
 public:
-    LoggerThread(PipeHandler* pipeHandler, Logger* logger);
+    LoggerThread(PipeHandler* pipeHandler, std::unique_ptr<Logger> logger);
     ~LoggerThread();
 
     void Start();
     void Stop();
     void Join();
 
-    void ResetLogger(Logger* logger);
+    void ResetLogger(std::unique_ptr<Logger> logger);
 
 private:
     void Run();
 
     PipeHandler* pipeHandler;
-    Logger* logger;
+
+    std::mutex loggerMutex;
+    std::unique_ptr<Logger> logger;
     std::thread thread;
     std::atomic<bool> running;
-}; 
+};

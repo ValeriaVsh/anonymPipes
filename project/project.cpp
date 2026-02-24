@@ -13,20 +13,17 @@
 #include "logger_thread.h"
 #include "eventgen_thread.h"
 
+#include <memory>
+
 using namespace std;
-
-
 
 int main()
 {
 	int count_id = 0;
 
-	Logger* logger = Logger::GetLogger(Level1);
-
-
 	string command;
 	EventsGenerator* generator = new EventsGenerator;
-	LoggerThread *logger_thread = new LoggerThread(generator->GetPipeHandler(), logger);
+	LoggerThread *logger_thread = new LoggerThread(generator->GetPipeHandler(), Logger::GetLogger(Level1));
 	logger_thread->Start();
 	
 	int default_interval{ 5 };
@@ -59,18 +56,15 @@ int main()
 		
 		else if (command == "logger1")
 		{
-			logger = Logger::GetLogger(Level1);
-			logger_thread->ResetLogger(logger);
+			logger_thread->ResetLogger(Logger::GetLogger(Level1));
 		}
 		else if (command == "logger2")
 		{
-			logger = Logger::GetLogger(Level2);
-			logger_thread->ResetLogger(logger);
+			logger_thread->ResetLogger(Logger::GetLogger(Level2));
 		}
 		else if (command == "logger3")
 		{
-			logger = Logger::GetLogger(Level3);
-			logger_thread->ResetLogger(logger);
+			logger_thread->ResetLogger(Logger::GetLogger(Level3));
 		}
 		else if (command == "pause")
 		{
@@ -106,15 +100,10 @@ int main()
 	events_thread->Join();
 
 	
-	delete logger;
 	delete generator;
 	delete logger_thread;
 	delete events_thread;
 	
-	
-	
 	return 0;
-
- 
 
 }
